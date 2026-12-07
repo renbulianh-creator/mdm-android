@@ -39,6 +39,16 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='Source: %H (%cI) %s'
 
+      # Layar hitam di Browser MDM (WebView) pada sebagian HP: halaman digambar lewat software,
+      # bukan GPU. Satu baris disisipkan di BrowserTabs.kt sebelum build.
+      - name: Terapkan perbaikan layar hitam browser
+        run: |
+          f=android/app/src/main/java/com/misterdownloadmanager/android/BrowserTabs.kt
+          n=$(grep -c 'private fun setUp(w: WebView) {' "$f")
+          [ "$n" = "1" ] || { echo "::error::tempat perbaikan tidak ditemukan"; exit 1; }
+          sed -i '/private fun setUp(w: WebView) {/a\        w.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)' "$f"
+          grep -n -A2 'private fun setUp(w: WebView) {' "$f"
+
       - name: Baca versi alat dari source
         id: v
         run: |
